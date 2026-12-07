@@ -28,8 +28,8 @@ h1{margin:0;font-size:1.6rem}p{margin:4px 0;color:var(--mut)}
 .boardrow{display:flex;gap:8px;direction:ltr}
 #bar{width:14px;background:#333b44;display:flex;flex-direction:column-reverse;border:1px solid var(--line)}
 #fill{background:#f4f6f8;height:50%;transition:height .2s}
-#board{flex:1;min-width:0;align-self:flex-start;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));aspect-ratio:1;container-type:inline-size;position:relative}
-.sq{display:flex;align-items:center;justify-content:center;font-size:9.5cqw;line-height:1;background:var(--lsq);min-width:0;min-height:0;overflow:hidden;font-family:"Segoe UI Symbol","Noto Sans Symbols2","DejaVu Sans",sans-serif}
+#board,#pv{flex:1;min-width:0;align-self:flex-start;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));aspect-ratio:1;container-type:inline-size;position:relative}
+.sq{display:flex;align-items:center;justify-content:center;font-size:9.5cqw;line-height:1;background:var(--lsq);min-width:0;min-height:0;font-family:"Segoe UI Symbol","Noto Sans Symbols2","DejaVu Sans",sans-serif}
 .sq.d{background:var(--dsq)}.sq.h{box-shadow:inset 0 0 0 99px var(--hl)}
 .w{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000}.b{color:#111;text-shadow:0 0 1px #fff}
 #arrow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -46,41 +46,38 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;text
 .c0{color:#0f9d9a!important}.c1{color:#3b82d0!important}.c2,.c3{color:#2e9e5b!important}.c4{color:var(--mut)!important}.c5{color:#b58a00!important}.c6{color:#d9701c!important}.c7{color:#d33c3c!important}.c8{color:#a5744a!important}
 .sq{cursor:pointer;user-select:none;position:relative}.sq.sel{box-shadow:inset 0 0 0 4px var(--acc)}
 .sq.to::after{content:"";position:absolute;width:30%;height:30%;border-radius:50%;background:#1f9d5599}
+main{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;direction:ltr;background:var(--panel);border-top:1px solid var(--line);padding-top:4px;padding-bottom:max(6px,env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+#tabs button{flex:1;border:0;border-top:3px solid transparent;border-radius:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;color:var(--mut);font-size:12px}
+#tabs button[aria-current=true]{color:var(--acc);border-top-color:var(--acc)}
+#tabs svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+body[data-view=bot] [data-m]:not(.m-bot),body[data-view=pgn] [data-m]:not(.m-pgn),body[data-view=edit] [data-m]:not(.m-edit){display:none!important}
+body[data-editing="1"] .not-ed,body[data-editing="0"] .ed-only,body[data-view=edit] .hide-edit{display:none!important}
+#palette{direction:ltr;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+#palette button{padding:0;aspect-ratio:1;font-size:1.7rem;line-height:1;background:var(--dsq);font-family:"Segoe UI Symbol","Noto Sans Symbols2","DejaVu Sans",sans-serif}
+#palette button[aria-pressed=true]{outline:3px solid var(--acc);outline-offset:1px}
+#fenbox{width:100%;direction:ltr;font:12px ui-monospace,monospace;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px}
+#edmsg{color:#d33c3c}
+#moves:empty{display:none}
+#pv{width:min(100%,260px)}
+body[data-settings="1"] .grid,body[data-settings="1"] #depthrow,body:not([data-settings="1"]) #settingsView{display:none}
+#settingsView{max-width:520px}
+#themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+#themes button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;font-size:13px}
+#themes button[aria-pressed=true]{outline:3px solid var(--acc);outline-offset:1px}
+.sw{width:44px;height:44px;border-radius:4px;border:1px solid var(--line);background:conic-gradient(var(--a) 0 25%,var(--b) 0 50%,var(--a) 0 75%,var(--b) 0)}
+input[type=range]{width:100%;accent-color:var(--acc)}input[type=color]{width:44px;height:32px;padding:0;border:1px solid var(--line);background:none}
 </style>
 </head>
 <body>
 <main>
 <h1><bdi dir="ltr">MOHA chess</bdi></h1>
 <p>مجانية وبلا حدود. يعمل محرك Stockfish 19 داخل جهازك.</p>
+<div class="row" id="depthrow"><label>دقة التحليل <select id="depth"><option value="10">سريع</option><option value="13" selected>متوازن</option><option value="16">عميق (أبطأ)</option></select></label></div>
 <div class="row"><button id="install" class="main" hidden>تثبيت التطبيق</button><span id="pwa" role="status"></span></div>
 <div class="grid">
 <section class="col">
-  <div id="opening" aria-live="polite"></div>
-  <div id="top" dir="auto">الأسود</div>
-  <div class="boardrow"><div id="bar"><div id="fill"></div></div><div id="board"></div></div>
-  <div id="bottom" dir="auto">الأبيض</div>
-  <div class="row" dir="ltr">
-    <button id="first" aria-label="البداية">⏮</button><button id="prev" aria-label="السابق">◀</button>
-    <button id="next" aria-label="التالي">▶</button><button id="last" aria-label="النهاية">⏭</button>
-    <button id="flip">قلب الرقعة</button>
-  </div>
-  <div class="row">
-    <button id="back" hidden>العودة إلى المباراة</button><button id="fresh">رقعة جديدة</button>
-    <label>الترقية إلى <select id="promo"><option value="q">وزير</option><option value="r">رخ</option><option value="b">فيل</option><option value="n">حصان</option></select></label>
-  </div>
-  <p>حرّك القطع بالضغط على القطعة ثم على المربع، أو بالسحب.</p>
-  <div class="panel" id="info" aria-live="polite">الصق مباراتك ثم اضغط «حلّل المباراة».</div>
-  <div class="panel col" id="botbox">
-    <b>العب ضد بوت</b>
-    <div class="row">
-      <label>المستوى <select id="level"></select></label>
-      <label>لونك <select id="side"><option value="w">أبيض</option><option value="b">أسود</option><option value="r">عشوائي</option></select></label>
-    </div>
-    <div class="row"><button class="main" id="playbot">ابدأ المباراة</button><button id="resign">استسلام</button></div>
-  </div>
-</section>
-<section class="col">
-  <div class="panel col">
+  <div class="panel col m-pgn" data-m>
     <label for="pgn">نص المباراة (PGN) من Chess.com أو Lichess</label>
     <textarea id="pgn" spellcheck="false">[White "مثال: الأبيض"]
 [Black "مثال: الأسود"]
@@ -88,19 +85,87 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;text
 1. e4 e5 2. Nf3 d6 3. d4 Bg4 4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 Nf6 7. Qb3 Qe7 8. Nc3 c6 9. Bg5 b5 10. Nxb5 cxb5 11. Bxb5+ Nbd7 12. O-O-O Rd8 13. Rxd7 Rxd7 14. Rd1 Qe6 15. Bxd7+ Nxd7 16. Qb8+ Nxb8 17. Rd8# 1-0</textarea>
     <div class="row">
       <button class="main" id="go">حلّل المباراة</button>
-      <select id="depth" aria-label="دقة التحليل"><option value="10">سريع</option><option value="13" selected>متوازن</option><option value="16">عميق (أبطأ)</option></select>
       <label class="file">فتح ملف <input id="file" type="file" accept=".pgn,.txt" hidden></label>
     </div>
-    <progress id="prog" value="0" max="1" hidden></progress>
-    <div id="status" role="status"></div>
   </div>
-  <svg id="graph" viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="منحنى التقييم"></svg>
-  <div class="panel" id="summary" hidden></div>
-  <div class="panel" id="moves"></div>
+  <div class="panel col m-bot" data-m id="botbox">
+    <b>العب ضد بوت</b>
+    <div class="row">
+      <label>المستوى <select id="level"></select></label>
+      <label>لونك <select id="side"><option value="w">أبيض</option><option value="b">أسود</option><option value="r">عشوائي</option></select></label>
+    </div>
+    <div class="row"><button class="main" id="playbot">ابدأ المباراة</button><button id="resign">استسلام</button><button id="goBot" hidden>حلّل المباراة</button></div>
+  </div>
+  <div class="panel col m-edit ed-only" data-m id="palbox">
+    <div id="palette"></div>
+    <p>اختر قطعة ثم اضغط مربعاً لوضعها، واضغط قطعة موجودة مرة ثانية لحذفها. «✕» يمسح قطعة، و«↔» ينقل قطعة من مربع إلى آخر.</p>
+  </div>
+  <div id="opening" class="not-ed" aria-live="polite"></div>
+  <div id="top" dir="auto">الأسود</div>
+  <div class="boardrow"><div id="bar"><div id="fill"></div></div><div id="board"></div></div>
+  <div id="bottom" dir="auto">الأبيض</div>
+  <div class="row not-ed" dir="ltr">
+    <button id="first" aria-label="البداية">⏮</button><button id="prev" aria-label="السابق">◀</button>
+    <button id="next" class="hide-edit" aria-label="التالي">▶</button><button id="last" class="hide-edit" aria-label="النهاية">⏭</button>
+    <button id="flip">قلب الرقعة</button><button id="snd" aria-label="الصوت">🔊 الصوت</button>
+  </div>
+  <div class="row not-ed">
+    <button id="back" hidden>العودة إلى المباراة</button><button id="fresh" hidden>رقعة جديدة</button>
+    <label>الترقية إلى <select id="promo"><option value="q">وزير</option><option value="r">رخ</option><option value="b">فيل</option><option value="n">حصان</option></select></label>
+  </div>
+  <p class="not-ed">حرّك القطع بالضغط على القطعة ثم على المربع، أو بالسحب.</p>
+  <div class="panel not-ed" id="info" aria-live="polite">الصق مباراتك ثم اضغط «حلّل المباراة».</div>
+  <div class="panel col m-edit ed-only" data-m id="editbox">
+    <b>تحرير الرقعة</b>
+    <div class="row"><label>الدور على <select id="stm"><option value="w">الأبيض</option><option value="b">الأسود</option></select></label></div>
+    <div class="row" id="castle">
+      <label><input type="checkbox" id="cK" checked> تبييت قصير أبيض</label><label><input type="checkbox" id="cQ" checked> تبييت طويل أبيض</label>
+      <label><input type="checkbox" id="ck" checked> تبييت قصير أسود</label><label><input type="checkbox" id="cq" checked> تبييت طويل أسود</label>
+    </div>
+    <div class="row"><button id="clearB">رقعة فارغة</button><button id="startB">الوضع الابتدائي</button><button id="flip2">قلب الرقعة</button></div>
+    <label for="fenbox">FEN</label>
+    <input id="fenbox" spellcheck="false" dir="ltr">
+    <div class="row"><button id="loadFen">تحميل FEN</button></div>
+    <button class="main" id="beginPlay">ابدأ التحريك</button>
+    <div id="edmsg" role="alert"></div>
+  </div>
+  <div class="panel col m-edit not-ed" data-m id="playbox">
+    <p>حرّك القطع من الوضعية التي أعددتها، ويقيّم المحرك كل نقلة.</p>
+    <button id="editAgain">تعديل الرقعة</button>
+  </div>
+</section>
+<section class="col">
+  <progress id="prog" value="0" max="1" hidden></progress>
+  <div id="status" role="status"></div>
+  <svg id="graph" class="m-pgn m-bot" data-m viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="منحنى التقييم"></svg>
+  <div class="panel m-pgn m-bot" data-m id="summary" hidden></div>
+  <div class="panel not-ed" id="moves"></div>
 </section>
 </div>
+<section class="col" id="settingsView">
+  <div class="panel col">
+    <b>الصوت</b>
+    <label><input type="checkbox" id="setSound"> تفعيل الصوت</label>
+    <label for="setVol">مستوى الصوت</label>
+    <input type="range" id="setVol" min="0" max="100">
+    <label>نمط الصوت <select id="setPack"></select></label>
+    <div class="row" id="sndTests"></div>
+  </div>
+  <div class="panel col">
+    <b>ألوان الرقعة</b>
+    <div id="pv" aria-hidden="true"></div>
+    <div id="themes"></div>
+    <div class="row"><label>اللون الفاتح <input type="color" id="cl"></label><label>اللون الداكن <input type="color" id="cd"></label></div>
+  </div>
+</section>
 <p>يستخدم <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener" style="color:var(--acc)">Stockfish.js</a> (رخصة GPL) و chess.js. التصنيفات تقديرية وقد تختلف عن المواقع الأخرى. تقييم Elo تخمين لأداء مباراة واحدة وليس تصنيفاً رسمياً.</p>
 </main>
+<nav id="tabs" aria-label="الواجهات">
+  <button data-tab="pgn" aria-label="تحليل مباراة PGN" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg><span>تحليل PGN</span></button>
+  <button data-tab="bot" aria-label="اللعب ضد البوتات" aria-current="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4M9.5 13.5h.01M14.5 13.5h.01M9 16.5h6M3 12v3M21 12v3"/></svg><span>البوتات</span></button>
+  <button data-tab="edit" aria-label="تحرير الرقعة" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg><span>تحرير الرقعة</span></button>
+  <button data-tab="settings" aria-label="الإعدادات" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg><span>الإعدادات</span></button>
+</nav>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
 <script>
 /* sw.js serves these same-origin paths from the Stockfish 19 package */
@@ -187,7 +252,7 @@ function opening(sans){
   return best;
 }
 const GL={k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
-let fens=[],moves=[],evals=[],res=[],cur=0,flipped=false,run=0,worker=null,alt=null,sel=null;
+let fens=[],moves=[],evals=[],res=[],cur=0,flipped=false,run=0,worker=null,alt=null,sel=null,tab=null,edit=null;const S={};
 
 /* score is from White's side: {cp} or {mate, win} */
 const winPct=e=>e.mate!==undefined?(e.win?100:0):100/(1+Math.exp(-0.00368208*e.cp));
@@ -287,10 +352,10 @@ function load(text){
   return {f,m,h};
 }
 
-async function analyse(){
+async function analyse(src){
   const id=++run;bot=null;
   let game;
-  try{game=load($('pgn').value)}catch(e){$('status').textContent=e.message;return}
+  try{game=load(typeof src==='string'?src:$('pgn').value)}catch(e){$('status').textContent=e.message;return}
   ({f:fens,m:moves}=game);evals=[];res=[];cur=0;alt=null;sel=null;
   $('top').dataset.n=game.h.Black||'الأسود';$('bottom').dataset.n=game.h.White||'الأبيض';
   $('summary').hidden=true;draw();list();graph();
@@ -359,6 +424,7 @@ function tap(sq){
 
 const xy=s=>{let x=s.charCodeAt(0)-97,y=8-+s[1];return flipped?[7-x,7-y]:[x,y]};
 function draw(){
+  if(tab==='edit'&&edit&&edit.active){drawEdit();return}
   const v=view(), b=new Chess(v.fen).board(), mv=v.mv, to=targets();
   let h='';
   for(let i=0;i<64;i++){
@@ -371,6 +437,10 @@ function draw(){
     h+=`<svg id="arrow" viewBox="0 0 8 8"><g stroke="#1f9d55" fill="#1f9d55" opacity=".75"><line x1="${a+.5}" y1="${c+.5}" x2="${d+.5}" y2="${f+.5}" stroke-width=".14"/><circle cx="${d+.5}" cy="${f+.5}" r=".2"/></g></svg>`;
   }
   $('board').innerHTML=h;
+  const moved=mv&&lastFen&&v.prevFen===lastFen&&v.fen!==lastFen;
+  lastFen=v.fen;
+  if(moved){if(!skipAnim)slideMove(mv);playSound(mv)}
+  skipAnim=false;
   $('fill').style.height=(e?winPct(e):50)+'%';
   $('bar').style.flexDirection=flipped?'column':'column-reverse';
   const [t,u]=flipped?['bottom','top']:['top','bottom'];
@@ -392,17 +462,20 @@ function go(i){alt=null;sel=null;cur=Math.max(0,Math.min(moves.length,i));draw()
 function list(){
   const black=fens[0].split(' ')[1]==='b';
   let h='';
-  (bot&&alt?alt.steps.map(x=>x.mv):moves).forEach((m,i)=>{
+  const own=alt&&(bot||tab==='edit');
+  (own?alt.steps.map(x=>({m:x.mv,r:bot?null:x.r})):moves.map((m,i)=>({m,r:res[i]}))).forEach((it,i)=>{
+    const m=it.m;
     const k=i+(black?1:0);
     if(k%2===0||i===0)h+=`<span>${Math.floor(k/2)+1}.</span>`+(black&&!i?'<span></span>':'');
-    const r=bot?null:res[i];
-    h+=`<button data-i="${i+1}" class="${i+1===cur?'on ':''}${r?'c'+r.c:''}">${m.san} ${r?MARK[r.c]:''}</button>`;
+    const r=it.r;
+    h+=`<button data-i="${i+1}"${own?' disabled':''} class="${!own&&i+1===cur?'on ':''}${r?'c'+r.c:''}">${m.san} ${r?MARK[r.c]:''}</button>`;
   });
   const box=$('moves'), y=box.scrollTop;box.innerHTML=h;box.scrollTop=y;
   const on=box.querySelector('.on');
   if(on){const d=on.getBoundingClientRect(),o=box.getBoundingClientRect();if(d.top<o.top||d.bottom>o.bottom)box.scrollTop+=d.top-o.top-o.height/2}
 }
 function graph(){
+  $('graph').style.display=evals.length>1?'':'none';
   const n=Math.max(1,fens.length-1);
   const pts=evals.map((e,i)=>`${i/n*100},${100-winPct(e)}`);
   $('graph').innerHTML=(pts.length>1?`<polygon fill="#f4f6f8" points="0,100 ${pts.join(' ')} ${(pts.length-1)/n*100},100"/>`:'')+'<line x1="0" x2="100" y1="50" y2="50" stroke="#8899aa" stroke-width=".7"/>'+`<line x1="${cur/n*100}" x2="${cur/n*100}" y1="0" y2="100" stroke="#e0a100" stroke-width=".6"/>`;
@@ -423,8 +496,115 @@ function summary(){
   $('summary').hidden=false;
 }
 
+/* ---- piece animation and sounds ---- */
+let lastFen=null,skipAnim=false,ac=null,master=null,muted=false,vol=.8,pack='wood';
+function slide(from,to){
+  const dst=$('board').querySelector(`[data-sq="${to}"]`), src=$('board').querySelector(`[data-sq="${from}"]`);
+  const el=dst&&dst.querySelector('span');
+  if(!el||!src||!el.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const a=src.getBoundingClientRect(), b=dst.getBoundingClientRect();
+  dst.style.zIndex=5;
+  const an=el.animate([{transform:`translate(${a.left-b.left}px,${a.top-b.top}px)`},{transform:'translate(0,0)'}],{duration:220,easing:'ease-out'});
+  an.onfinish=an.oncancel=()=>{dst.style.zIndex=''};
+}
+function slideMove(m){
+  slide(m.from,m.to);
+  if(/[kq]/.test(m.flags||'')){
+    const r=m.color==='w'?'1':'8', k=m.flags.includes('k');
+    slide((k?'h':'a')+r,(k?'f':'d')+r);
+  }
+}
+function ctx(){
+  if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ac=new C();master=ac.createGain();master.gain.value=vol;master.connect(ac.destination)}
+  if(ac.state==='suspended')ac.resume();
+  return ac;
+}
+function tone(f0,f1,t,d,vol,type){
+  const a=ctx();if(!a)return;
+  const o=a.createOscillator(),g=a.createGain();
+  o.type=type||'sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.005);g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+  o.connect(g);g.connect(master);o.start(t);o.stop(t+d+0.02);
+}
+function click(t,d,vol,freq){
+  const a=ctx();if(!a)return;
+  const n=Math.floor(a.sampleRate*d),buf=a.createBuffer(1,n,a.sampleRate),x=buf.getChannelData(0);
+  for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*(1-i/n);
+  const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();
+  s.buffer=buf;f.type='bandpass';f.frequency.value=freq;f.Q.value=0.8;g.gain.value=vol;
+  s.connect(f);f.connect(g);g.connect(master);s.start(t);
+}
+const now=()=>ctx().currentTime;
+/* wood knock: a short hollow tone, a higher overtone and a dry click */
+function knock(t,f,vol){tone(f,f*.92,t,.07,vol,'sine');tone(f*2.45,f*2.3,t,.035,vol*.45,'sine');click(t,.012,vol,f*4)}
+function sndMove(cap){const t=now();(PACKS[pack]||PACKS.wood).move(cap,t)}
+function sndCastle(){sndMove(false);setTimeout(()=>{try{sndMove(false)}catch(e){}},150)}
+function sndCheck(cap){sndMove(cap);const t=now()+.08;tone(880,880,t,.12,.14,'square');tone(1175,1175,t+.1,.16,.14,'square')}
+function sndMate(){sndMove(true);const t=now()+.1;[523,415,330,262].forEach((f,i)=>tone(f,f,t+i*.16,.4,.25,'triangle'));tone(65,65,t+.64,.9,.5,'sine')}
+function playSound(m,force){
+  if(muted&&!force)return;
+  try{
+    const san=m.san||'';
+    if(san.includes('#'))sndMate();
+    else if(san.includes('+'))sndCheck(!!m.captured);
+    else if(/[kq]/.test(m.flags||''))sndCastle();
+    else sndMove(!!m.captured);
+  }catch(e){}
+}
+/* ---- settings: sound packs and board colours ---- */
+const PACKS={
+  wood:{name:'خشب',move:(cap,t)=>{if(cap){knock(t,380,.6);knock(t+.05,300,.65)}else knock(t,520,.5)}},
+  click:{name:'نقرة حادة',move:(cap,t)=>{click(t,.02,1,3500);tone(1800,900,t,.03,.2,'square');if(cap){click(t+.045,.02,1,2600);tone(1200,600,t+.045,.03,.2,'square')}}},
+  soft:{name:'ناعم',move:(cap,t)=>{tone(330,330,t,.28,.35,'sine');if(cap)tone(262,262,t+.06,.3,.35,'sine')}},
+  digital:{name:'إلكتروني',move:(cap,t)=>{tone(880,880,t,.06,.15,'square');if(cap)tone(660,660,t+.07,.08,.15,'square')}},
+  glass:{name:'زجاج',move:(cap,t)=>{tone(1320,1320,t,.4,.25,'sine');tone(2640,2640,t,.2,.08,'sine');if(cap)tone(990,990,t+.07,.45,.25,'sine')}},
+  drum:{name:'طبلة',move:(cap,t)=>{tone(180,70,t,.18,.7,'sine');click(t,.01,.4,900);if(cap)tone(140,55,t+.07,.22,.8,'sine')}}
+};
+const THEMES=[['blue','أزرق هادئ','#dbe3ea','#6f8aa5'],['green','أخضر كلاسيكي','#eeeed2','#769656'],['wood','خشب بني','#f0d9b5','#b58863'],
+  ['walnut','جوز داكن','#d9b88f','#7a4e2d'],['gray','رمادي','#e0e0e0','#8a8a8a'],['slate','ليلي','#b9c2cc','#3f4b5a'],
+  ['purple','بنفسجي','#e6dff0','#8d6fb0'],['red','أحمر','#f1d9d0','#b0524a'],['teal','تركوازي','#dcebea','#4f8f8c'],
+  ['orange','برتقالي','#f6e3c5','#d08a3c'],['pink','وردي','#f7dfe6','#c77d99'],['sand','رملي','#f3ecd8','#c2a878']];
+const SETK='moha-settings';
+let theme='blue',custom={l:'#dbe3ea',d:'#6f8aa5'},settingsOpen=false;
+try{
+  const o=JSON.parse(localStorage.getItem(SETK)||'null');
+  if(o){muted=!!o.muted;if(typeof o.vol==='number')vol=Math.min(1,Math.max(0,o.vol));if(PACKS[o.pack])pack=o.pack;if(o.theme)theme=o.theme;if(o.custom&&o.custom.l&&o.custom.d)custom=o.custom}
+  else muted=localStorage.getItem('muted')==='1';
+}catch(e){}
+const saveSet=()=>{try{localStorage.setItem(SETK,JSON.stringify({muted,vol,pack,theme,custom}))}catch(e){}};
+const boardColors=()=>{if(theme==='custom')return [custom.l,custom.d];const t=THEMES.find(x=>x[0]===theme)||THEMES[0];return [t[2],t[3]]};
+function applyBoard(){const [l,d]=boardColors(),r=document.documentElement.style;r.setProperty('--lsq',l);r.setProperty('--dsq',d)}
+function drawPreview(){
+  const p=fenToSq('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR');let h='';
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){const q=p['abcdefgh'[c]+(8-r)];h+=`<div class="sq${(r+c)%2?' d':''}">${q?`<span class="${q.color}">${GL[q.type]}︎</span>`:''}</div>`}
+  $('pv').innerHTML=h;
+}
+const showMute=()=>{$('snd').textContent=muted?'🔇 الصوت':'🔊 الصوت'};
+function paintSettings(){
+  $('setSound').checked=!muted;$('setVol').value=Math.round(vol*100);$('setPack').value=pack;
+  $('cl').value=custom.l;$('cd').value=custom.d;
+  const cs=$('themes').lastElementChild;if(cs)cs.firstElementChild.style.cssText=`--a:${custom.l};--b:${custom.d}`;
+  for(const b of $('themes').children)b.setAttribute('aria-pressed',String(b.dataset.theme===theme));
+  showMute();applyBoard();
+}
+function setMuted(v){muted=v;saveSet();paintSettings();if(!muted)ctx()}
+$('themes').innerHTML=THEMES.concat([['custom','مخصص','#dbe3ea','#6f8aa5']]).map(t=>`<button data-theme="${t[0]}" aria-pressed="false"><span class="sw" style="--a:${t[2]};--b:${t[3]}"></span><span>${t[1]}</span></button>`).join('');
+$('setPack').innerHTML=Object.keys(PACKS).map(k=>`<option value="${k}">${PACKS[k].name}</option>`).join('');
+const TESTS=[['نقلة',{san:'Nf3',flags:'n'}],['أخذ',{san:'Nxe5',captured:'p',flags:'c'}],['تبييت',{san:'O-O',flags:'k'}],['كش',{san:'Qh5+',flags:'n'}],['كش مات',{san:'Qxf7#',captured:'p',flags:'c'}]];
+$('sndTests').innerHTML=TESTS.map((t,i)=>`<button data-i="${i}">جرّب: ${t[0]}</button>`).join('');
+$('sndTests').onclick=e=>{const b=e.target.closest('button');if(b)playSound(TESTS[+b.dataset.i][1],true)};
+$('snd').onclick=()=>setMuted(!muted);
+$('setSound').onchange=()=>setMuted(!$('setSound').checked);
+$('setVol').oninput=()=>{vol=$('setVol').value/100;if(master)master.gain.value=vol;saveSet()};
+$('setPack').onchange=()=>{pack=$('setPack').value;saveSet();playSound(TESTS[1][1],true)};
+$('themes').onclick=e=>{const b=e.target.closest('button');if(!b)return;theme=b.dataset.theme;saveSet();paintSettings();drawPreview()};
+$('cl').oninput=()=>{custom.l=$('cl').value;theme='custom';saveSet();paintSettings()};
+$('cd').oninput=()=>{custom.d=$('cd').value;theme='custom';saveSet();paintSettings()};
+paintSettings();drawPreview();
+addEventListener('pointerdown',()=>{if(!muted)ctx()},{once:true});
+
 /* ---- play against a bot ---- */
-let bot=null,hasElo=false;
+let bot=null,hasElo=false,botPgn=null;
 const myTurn=()=>!bot||(!bot.thinking&&!bot.over&&new Chess(view().fen).turn()===(bot.white?'w':'b'));
 /* weak levels: pick among the engine's top lines, flatter odds and some random moves as the level drops */
 function pickWeak(c,lv,legal,rnd){
@@ -463,27 +643,28 @@ function botMove(fen,lv,legal){
 }
 async function botTurn(){
   const b=bot;if(!b||b.over)return;
+  const gen=b.gen;
   const v=view(), g=new Chess(v.fen);
   if(g.turn()===(b.white?'w':'b'))return;
   b.thinking=true;$('status').textContent='البوت يفكر…';
   try{
     const legal=g.moves({verbose:true}).map(m=>m.from+m.to+(m.promotion||''));
-    const u=await botMove(v.fen,b.elo,legal);
-    if(bot!==b)return;
+    const [u]=await Promise.all([botMove(v.fen,b.elo,legal),new Promise(r=>setTimeout(r,1000))]);
+    if(bot!==b||b.over||b.gen!==gen){if(b.gen===gen)b.thinking=false;return}
     const mv=g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});
     if(!mv)throw new Error('حركة غير صالحة من المحرك');
     (alt=alt||{steps:[]}).steps.push({fen:g.fen(),mv});
     b.thinking=false;sel=null;$('status').textContent='دورك.';draw();list();finish(g);
-  }catch(e){if(bot===b){b.thinking=false;$('status').textContent=e.message}}
+  }catch(e){if(bot===b&&b.gen===gen){b.thinking=false;$('status').textContent=e.message}}
 }
 function endGame(text,result){
   bot.over=true;$('status').textContent=text;
   if(alt&&alt.steps.length){
-    const r=new Chess(), me='You', bn='MOHA bot '+bot.elo;
+    const r=new Chess(), me='أنت', bn='MOHA bot '+bot.elo;
     r.header('White',bot.white?me:bn,'Black',bot.white?bn:me,'Result',result);
     for(const x of alt.steps)r.move(x.mv.san);
-    $('pgn').value=r.pgn();
-    $('status').textContent+=' نُسخت المباراة إلى مربع PGN، اضغط «حلّل المباراة» لمراجعتها.';
+    botPgn=r.pgn();$('goBot').hidden=false;
+    $('status').textContent+=' اضغط «حلّل المباراة» لمراجعتها.';
   }
   draw();
 }
@@ -505,7 +686,7 @@ function startBot(){
   run++;$('prog').hidden=true;
   const sd=$('side').value, white=sd==='w'||(sd==='r'&&Math.random()<.5);
   fens=[new Chess().fen()];moves=[];evals=[];res=[];cur=0;alt=null;sel=null;
-  bot={elo:+$('level').value,white,thinking:false,over:false};
+  bot={elo:+$('level').value,white,thinking:false,over:false,gen:0};botPgn=null;$('goBot').hidden=true;
   flipped=!white;
   const bn='MOHA bot '+bot.elo;
   $('bottom').dataset.n=white?'أنت':bn;$('top').dataset.n=white?bn:'أنت';
@@ -532,8 +713,9 @@ $('fresh').onclick=()=>{
   nav(0);
 };
 let drag=null;
-$('board').onclick=e=>{const q=e.target.closest('[data-sq]');if(q)tap(q.dataset.sq)};
+$('board').onclick=e=>{const q=e.target.closest('[data-sq]');if(q)(editing()?editTap:tap)(q.dataset.sq)};
 $('board').ondragstart=e=>{
+  if(editing())return e.preventDefault();
   const q=e.target.closest('[data-sq]'), g=new Chess(view().fen), p=g.get(q.dataset.sq);
   if(!myTurn()||!p||p.color!==g.turn())return e.preventDefault();
   drag=q.dataset.sq;e.dataTransfer.setData('text/plain',drag);
@@ -541,7 +723,7 @@ $('board').ondragstart=e=>{
 $('board').ondragover=e=>e.preventDefault();
 $('board').ondrop=e=>{
   e.preventDefault();const q=e.target.closest('[data-sq]');
-  if(q&&drag){sel=drag;if(targets().includes(q.dataset.sq))play(drag,q.dataset.sq);else{sel=null;draw()}}
+  if(q&&drag){sel=drag;if(targets().includes(q.dataset.sq)){skipAnim=true;play(drag,q.dataset.sq)}else{sel=null;draw()}}
   drag=null;
 };
 $('flip').onclick=()=>{flipped=!flipped;draw()};
@@ -549,11 +731,161 @@ $('moves').onclick=e=>{const b=e.target.closest('button');if(b)nav(+b.dataset.i)
 $('graph').onclick=e=>{const r=$('graph').getBoundingClientRect();nav(Math.round((e.clientX-r.left)/r.width*moves.length))};
 $('file').onchange=async e=>{const f=e.target.files[0];if(f)$('pgn').value=await f.text();e.target.value=''};
 document.addEventListener('keydown',e=>{
-  if(/TEXTAREA|SELECT/.test(e.target.tagName))return;
+  if(/TEXTAREA|SELECT|INPUT/.test(e.target.tagName)||editing())return;
   if(e.key==='ArrowRight')nav(cur+1);if(e.key==='ArrowLeft')back();
 });
-if(window.Chess){const g=load($('pgn').value);fens=g.f;moves=g.m;$('top').dataset.n=g.h.Black;$('bottom').dataset.n=g.h.White;draw();list();graph()}
-else{$('status').textContent='تعذر تحميل مكتبة الشطرنج. أعد تحميل الصفحة.';$('go').disabled=true}
+/* ---- board editor ---- */
+const editing=()=>tab==='edit'&&edit&&edit.active;
+const NAMEP={k:'ملك',q:'وزير',r:'رخ',b:'فيل',n:'حصان',p:'بيدق'};
+function fenToSq(fen){
+  const o={};
+  fen.split(' ')[0].split('/').forEach((row,r)=>{let c=0;for(const ch of row){if(/\d/.test(ch))c+=+ch;else{o['abcdefgh'[c]+(8-r)]={type:ch.toLowerCase(),color:ch===ch.toLowerCase()?'b':'w'};c++}}});
+  return o;
+}
+const newEdit=()=>({active:true,tool:null,sel:null,stm:'w',cast:{K:true,Q:true,k:true,q:true},sq:fenToSq(new Chess().fen())});
+/* castling rights are written only when the king and rook really stand on their home squares */
+function sqToFen(){
+  const rows=[];
+  for(let r=8;r>=1;r--){let row='',n=0;for(const f of 'abcdefgh'){const p=edit.sq[f+r];if(p){if(n){row+=n;n=0}row+=p.color==='w'?p.type.toUpperCase():p.type}else n++}if(n)row+=n;rows.push(row)}
+  const at=(q,t,c)=>{const p=edit.sq[q];return !!p&&p.type===t&&p.color===c};
+  let c='';
+  if(edit.cast.K&&at('e1','k','w')&&at('h1','r','w'))c+='K';
+  if(edit.cast.Q&&at('e1','k','w')&&at('a1','r','w'))c+='Q';
+  if(edit.cast.k&&at('e8','k','b')&&at('h8','r','b'))c+='k';
+  if(edit.cast.q&&at('e8','k','b')&&at('a8','r','b'))c+='q';
+  return `${rows.join('/')} ${edit.stm} ${c||'-'} - 0 1`;
+}
+function drawEdit(){
+  lastFen=null;
+  let h='';
+  for(let i=0;i<64;i++){
+    const k=flipped?63-i:i, r=k>>3, c=k%8, name='abcdefgh'[c]+(8-r), p=edit.sq[name];
+    h+=`<div data-sq="${name}" class="sq${(r+c)%2?' d':''}${edit.sel===name?' sel':''}">${p?`<span class="${p.color}">${GL[p.type]}︎</span>`:''}</div>`;
+  }
+  $('board').innerHTML=h;
+  $('fill').style.height='50%';
+  $('bar').style.flexDirection=flipped?'column':'column-reverse';
+  const [t,u]=flipped?['bottom','top']:['top','bottom'];
+  $(t).textContent=$('top').dataset.n||'الأسود';$(u).textContent=$('bottom').dataset.n||'الأبيض';
+  $('fenbox').value=sqToFen();
+}
+const say=t=>{$('edmsg').textContent=t};
+function syncEditUI(){
+  $('stm').value=edit.stm;
+  for(const k of ['K','Q','k','q'])$('c'+k).checked=!!edit.cast[k];
+  for(const b of $('palette').children)b.setAttribute('aria-pressed',String((edit.tool||'move')===b.dataset.tool));
+  say('');
+}
+function editTap(q){
+  const s=edit.sq, t=edit.tool, p=s[q];
+  say('');
+  if(t==='erase')delete s[q];
+  else if(t){
+    const piece={color:t[0],type:t[1]};
+    if(piece.type==='p'&&(q[1]==='1'||q[1]==='8'))return say('لا يمكن وضع بيدق في الصف الأول أو الأخير.');
+    if(p&&p.color===piece.color&&p.type===piece.type)delete s[q];
+    else{
+      if(piece.type==='k')for(const k in s)if(s[k].type==='k'&&s[k].color===piece.color)delete s[k];
+      s[q]=piece;
+    }
+  }else if(edit.sel&&edit.sel!==q){
+    const m=s[edit.sel];
+    if(m&&m.type==='p'&&(q[1]==='1'||q[1]==='8')){edit.sel=null;return say('لا يمكن وضع بيدق في الصف الأول أو الأخير.')}
+    if(m){s[q]=m;delete s[edit.sel]}
+    edit.sel=null;
+  }else edit.sel=p&&edit.sel!==q?q:null;
+  drawEdit();
+}
+$('palette').innerHTML=['wk','wq','wr','wb','wn','wp','erase','bk','bq','br','bb','bn','bp','move'].map(t=>
+  t==='erase'?'<button data-tool="erase" aria-label="مسح قطعة" aria-pressed="false">✕</button>'
+  :t==='move'?'<button data-tool="move" aria-label="نقل قطعة" aria-pressed="true">↔</button>'
+  :`<button data-tool="${t}" aria-label="${t[0]==='w'?'أبيض':'أسود'} ${NAMEP[t[1]]}" aria-pressed="false"><span class="${t[0]}">${GL[t[1]]}︎</span></button>`).join('');
+$('palette').onclick=e=>{
+  const b=e.target.closest('button');if(!b||!edit)return;
+  edit.tool=b.dataset.tool==='move'?null:b.dataset.tool;edit.sel=null;syncEditUI();drawEdit();
+};
+$('stm').onchange=()=>{edit.stm=$('stm').value;drawEdit()};
+$('castle').onchange=()=>{edit.cast={K:$('cK').checked,Q:$('cQ').checked,k:$('ck').checked,q:$('cq').checked};drawEdit()};
+$('clearB').onclick=()=>{edit.sq={};edit.sel=null;say('');drawEdit()};
+$('startB').onclick=()=>{edit.sq=fenToSq(new Chess().fen());edit.stm='w';edit.cast={K:true,Q:true,k:true,q:true};edit.sel=null;syncEditUI();drawEdit()};
+$('flip2').onclick=()=>{flipped=!flipped;draw()};
+$('loadFen').onclick=()=>{
+  let f=$('fenbox').value.trim().replace(/\s+/g,' ');
+  const n=f.split(' ').length;
+  if(n===1)f+=' w - - 0 1';else if(n===4)f+=' 0 1';
+  if(!new Chess().validate_fen(f).valid)return say('صيغة FEN غير صالحة.');
+  const p=f.split(' ');
+  edit.sq=fenToSq(f);edit.stm=p[1];edit.cast={K:p[2].includes('K'),Q:p[2].includes('Q'),k:p[2].includes('k'),q:p[2].includes('q')};edit.sel=null;
+  syncEditUI();drawEdit();
+};
+async function beginPlay(){
+  const fen=sqToFen(), pcs=Object.keys(edit.sq).map(k=>({k,...edit.sq[k]}));
+  const kings=c=>pcs.filter(p=>p.type==='k'&&p.color===c).length;
+  if(kings('w')!==1||kings('b')!==1)return say('يجب أن يكون لكل لون ملك واحد بالضبط.');
+  if(pcs.some(p=>p.type==='p'&&(p.k[1]==='1'||p.k[1]==='8')))return say('لا يمكن أن يكون البيدق في الصف الأول أو الأخير.');
+  const g=new Chess();
+  if(!g.validate_fen(fen).valid||!g.load(fen))return say('الوضعية غير صالحة.');
+  const o=new Chess();
+  if(o.load(fen.replace(/ [wb] /,m=>m===' w '?' b ':' w '))&&o.in_check())return say('ملك الطرف الذي ليس عليه الدور في وضع كش، وهذا غير ممكن.');
+  if(g.game_over())return say('الوضعية منتهية (كش مات أو تعادل).');
+  say('');
+  edit.active=false;edit.sel=null;run++;
+  fens=[g.fen()];moves=[];evals=[];res=[];cur=0;alt=null;sel=null;
+  document.body.dataset.editing='0';
+  $('top').dataset.n='الأسود';$('bottom').dataset.n='الأبيض';$('status').textContent='';
+  lastFen=null;draw();list();
+  const f0=fens[0];
+  try{const e=await evaluate(f0,+$('depth').value);if(tab==='edit'&&fens[0]===f0&&!alt){evals[0]=e;draw()}}
+  catch(e){$('status').textContent=e.message}
+}
+$('beginPlay').onclick=beginPlay;
+$('editAgain').onclick=()=>{
+  run++;edit.active=true;edit.sel=null;edit.sq=fenToSq(fens[0]);
+  alt=null;evals=[];res=[];moves=[];cur=0;
+  document.body.dataset.editing='1';syncEditUI();draw();list();
+};
+
+/* ---- the three tabs: each keeps its own board, game and analysis ---- */
+$('goBot').onclick=()=>{if(botPgn)analyse(botPgn)};
+function snap(){
+  return {fens,moves,evals,res,cur,alt,sel,bot,flipped,edit,botPgn,topn:$('top').dataset.n||'',botn:$('bottom').dataset.n||'',
+    status:$('status').textContent,sum:$('summary').innerHTML,sumHide:$('summary').hidden};
+}
+const blank=t=>({fens:[new Chess().fen()],moves:[],evals:[],res:[],cur:0,alt:null,sel:null,bot:null,flipped:false,edit:t==='edit'?newEdit():null,botPgn:null,topn:'',botn:'',status:'',sum:'',sumHide:true});
+function setTab(t){
+  if(t===tab)return;
+  if(tab){
+    if(bot){bot.gen++;bot.thinking=false}
+    if(!$('prog').hidden)$('status').textContent='أُوقف التحليل عند تبديل الواجهة. اضغط «حلّل المباراة» لإعادته.';
+    S[tab]=snap();
+  }
+  run++;
+  tab=t;
+  const o=S[t]||blank(t);
+  ({fens,moves,evals,res,cur,alt,sel,bot,flipped,edit,botPgn}=o);
+  $('top').dataset.n=o.topn;$('bottom').dataset.n=o.botn;
+  $('status').textContent=o.status;$('summary').innerHTML=o.sum;$('summary').hidden=o.sumHide;$('prog').hidden=true;
+  document.body.dataset.view=t;
+  document.body.dataset.editing=editing()?'1':'0';
+  paintTabs();
+  $('goBot').hidden=!botPgn;
+  if(t==='edit'&&edit)syncEditUI();
+  lastFen=null;draw();list();graph();
+  if(bot&&!bot.over)botTurn();
+}
+function paintTabs(){for(const b of $('tabs').children)b.setAttribute('aria-current',String(settingsOpen?b.dataset.tab==='settings':b.dataset.tab===tab))}
+$('tabs').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.tab==='settings')settingsOpen=!settingsOpen;
+  else{settingsOpen=false;setTab(b.dataset.tab)}
+  document.body.dataset.settings=settingsOpen?'1':'0';
+  paintTabs();
+};
+if(window.Chess){
+  const g=load($('pgn').value);fens=g.f;moves=g.m;$('top').dataset.n=g.h.Black;$('bottom').dataset.n=g.h.White;
+  S.pgn=snap();
+  setTab('bot');
+}else{$('status').textContent='تعذر تحميل مكتبة الشطرنج. أعد تحميل الصفحة.';$('go').disabled=true;$('playbot').disabled=true}
 </script>
 <script>
 let ask=null;
