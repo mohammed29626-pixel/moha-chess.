@@ -1,4 +1,4 @@
-const CACHE='moha-chess-v3';
+const CACHE='moha-chess-v7';
 const SF='https://unpkg.com/stockfish@19.0.1/bin/';
 const ENGINE={'stockfish-19-lite-single.js':'text/javascript','stockfish-19-lite-single.wasm':'application/wasm'};
 async function engine(name){
